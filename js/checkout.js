@@ -324,14 +324,19 @@
         '<span class="order-no">Pedido ' + esc(o.numero) + "</span>" +
         '<a class="btn btn--gold btn--full" data-send-wa target="_blank" rel="noopener" href="' + esc(u) + '">Enviar mi pedido por WhatsApp <i class="arr"></i></a>' +
         '<p style="margin-top:12px;font-size:13px;color:var(--muted)">Se abrirá WhatsApp con todos los datos de tu pedido ya escritos: solo tienes que pulsar enviar. Tu pedido no queda registrado hasta que lo envíes.</p>' +
-        '<div data-after-wa hidden><div class="notice" style="text-align:left"><span>✦</span><p><b>¿No se ha abierto WhatsApp?</b> Copia tu pedido y envíanoslo por Instagram' + (get("contacto.email") ? " o por email a " + esc(get("contacto.email")) : "") + '. <button type="button" class="copy" data-copy-order>Copiar pedido</button></p></div></div>' +
+        '<div data-after-wa hidden><button type="button" class="btn btn--line btn--full" data-sent style="margin-top:12px">Ya he enviado el mensaje</button><div class="notice" style="text-align:left"><span>✦</span><p><b>¿No se ha abierto WhatsApp?</b> Copia tu pedido y envíanoslo por Instagram' + (get("contacto.email") ? " o por email a " + esc(get("contacto.email")) : "") + '. <button type="button" class="copy" data-copy-order>Copiar pedido</button></p></div></div>' +
         next + payBlock(o) + '<a class="btn btn--line" href="index.html">Volver a Aura Flowers</a></div>';
       var btn = $("[data-send-wa]", el);
       btn.addEventListener("click", function () {
         trackOrder(o);
-        A.cart.clear(); A.SS.del("aura_checkout");
         $("[data-after-wa]", el).hidden = false;
         btn.innerHTML = 'Abrir WhatsApp de nuevo <i class="arr"></i>';
+      });
+      // El carrito solo se vacía cuando el cliente confirma que ha enviado el mensaje
+      $("[data-sent]", el).addEventListener("click", function (e) {
+        A.cart.clear(); A.SS.del("aura_checkout"); A.SS.del("aura_pending_order");
+        e.currentTarget.disabled = true;
+        e.currentTarget.textContent = "¡Gracias! Carrito vaciado";
       });
       $("[data-copy-order]", el).addEventListener("click", function () { copy(orderText(o)); });
     }

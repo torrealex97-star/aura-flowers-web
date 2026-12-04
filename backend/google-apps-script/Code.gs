@@ -113,6 +113,11 @@ function doPost(e) {
     const filas = hoja.getDataRange().getValues();
     const indice = {};
     filas.forEach(function (r, i) { if (i > 0) indice[String(r[0]).trim()] = i; });
+    // Los nombres salen de la hoja "Stock", nunca del navegador (evita usar los emails para spam)
+    o.items.forEach(function (it) {
+      const i = indice[it.id];
+      it.nombre = i === undefined ? it.id : String(filas[i][1] || it.id);
+    });
 
     // 1. Comprobar stock de todas las piezas antes de tocar nada
     const sinStock = [];
@@ -143,7 +148,7 @@ function doPost(e) {
       o.cliente.nombre, o.cliente.apellidos, o.cliente.email, "'" + o.cliente.telefono,
       o.envio.direccion, "'" + o.envio.cp, o.envio.ciudad, o.envio.provincia, o.envio.pais,
       o.pago === "bizum" ? "Bizum" : "Transferencia bancaria", piezas, unidades, o.notas || "", origen, "", ""
-    ]);
+    ].map(celda));
 
     // 4. Emails (si falla el email, el pedido ya está guardado)
     try { avisarTienda(o, numero, piezas); } catch (x) { console.error(x); }
@@ -165,14 +170,27 @@ function validar(o) {
   if (!c.nombre || !c.apellidos || !c.telefono) return "faltan_datos";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email || "")) return "email_invalido";
   if (!d.direccion || !d.ciudad || !d.cp || !d.pais) return "falta_direccion";
+  // Mismos límites que checkout.html; los campos que salen en el email no admiten enlaces
+  const campos = [[c.nombre, 60], [c.apellidos, 80], [c.email, 120], [c.telefono, 20], [d.direccion, 160], [d.cp, 10], [d.ciudad, 80], [d.provincia, 80], [d.pais, 60]];
+  if (campos.some(function (x) { const v = String(x[0] || ""); return v.length > x[1] || /:\/\/|www\./i.test(v); })) return "datos_invalidos";
+  if (String(o.notas || "").length > 600) return "datos_invalidos";
   if (["bizum", "transferencia"].indexOf(o.pago) < 0) return "pago_invalido";
   if (!Array.isArray(o.items) || !o.items.length || o.items.length > 30) return "sin_piezas";
+  // Suma las líneas repetidas: el stock se comprueba por pieza, no por línea
+  const total = new Map();
   for (let i = 0; i < o.items.length; i++) {
-    const it = o.items[i];
-    it.cantidad = Math.floor(Number(it.cantidad));
-    if (!it.id || !(it.cantidad >= 1 && it.cantidad <= 20)) return "cantidad_invalida";
+    const it = o.items[i] || {};
+    const id = String(it.id || ""), n = Math.floor(Number(it.cantidad));
+    if (!/^[a-z0-9-]{1,60}$/.test(id) || !(n >= 1 && n <= 20)) return "cantidad_invalida";
+    total.set(id, (total.get(id) || 0) + n);
   }
+  o.items = Array.from(total, function (x) { return { id: x[0], cantidad: x[1] }; });
   return "";
+}
+
+// Un texto que empieza por = + - @ se ejecutaría como fórmula en la hoja
+function celda(v) {
+  return typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
 }
 
 function numeroUnico(n) {
