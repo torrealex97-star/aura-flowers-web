@@ -24,6 +24,31 @@
   setMeta('meta[property="og:image"]', abs(p.imagenes[0]));
   var canon = document.createElement("link"); canon.rel = "canonical"; canon.href = abs("producto.html?id=" + encodeURIComponent(p.id)); document.head.appendChild(canon);
   function setMeta(sel, v) { var m = $(sel); if (m) m.setAttribute("content", v); }
+  var IDEAL = {
+    collares: "una persona que ama las flores y quiere llevar una pieza protagonista.",
+    pendientes: "quien quiere llevar flores de verdad en un detalle discreto.",
+    anillos: "alguien cuya talla no conoces: el anillo es ajustable.",
+    regalos: "quien quiere recibir la pieza ya presentada en su caja."
+  };
+  var CAT_URL = { collares: "collares.html", pendientes: "pendientes.html" };
+  var mats = p.materiales || {};
+
+  // Datos estructurados. Sin "offers": el catálogo no publica precios.
+  var ld = document.createElement("script"); ld.type = "application/ld+json";
+  var estado = { disponible: "Disponible", agotado: "Vendida", proximamente: "Próximamente" };
+  function datos() {
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org", "@type": "Product",
+      name: p.nombre, description: p.descripcion || p.resumen, sku: p.id, category: A.catName(p.categoria),
+      image: (p.imagenes || []).map(abs), url: canon.href,
+      brand: { "@type": "Brand", name: "Aura Flowers" },
+      material: Object.keys(mats).map(function (k) { return k + ": " + mats[k]; }).join(". "),
+      additionalProperty: [["Elaboración", "Hecha a mano"], ["Lugar de elaboración", "Lloret de Mar, España"], ["Disponibilidad", estado[A.status(p).estado]]]
+        .map(function (x) { return { "@type": "PropertyValue", name: x[0], value: x[1] }; })
+    });
+  }
+  datos(); document.head.appendChild(ld);
+  document.addEventListener("aura:stock", datos);
 
   function render() {
     var s = A.status(p), imgs = p.imagenes || [];
@@ -52,10 +77,15 @@
         '<p class="pdp-note">Esta pieza ya encontró su dueña. La mantenemos aquí como parte del archivo de Aura Flowers.</p>';
     }
 
-    var specs = p.materiales ? '<dl class="specs">' + Object.keys(p.materiales).map(function (k) { return "<dt>" + esc(k) + "</dt><dd>" + esc(p.materiales[k]) + "</dd>"; }).join("") + "</dl>" : "";
+    var filas = Object.keys(mats).map(function (k) { return [k, mats[k]]; }).concat([
+      ["Hecha en", "Lloret de Mar, a mano"],
+      ["Agua y sol", "Evita el contacto prolongado con agua y el sol directo durante horas"],
+      ["Medidas", "Consúltalas por WhatsApp"]
+    ]);
+    var specs = '<dl class="specs">' + filas.map(function (f) { return "<dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd>"; }).join("") + "</dl>";
 
     box.innerHTML =
-      '<nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a><span>/</span><a href="index.html#coleccion">Colección</a><span>/</span><span>' + esc(A.catName(p.categoria)) + "</span></nav>" +
+      '<nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a><span>/</span><a href="index.html#coleccion">Colección</a><span>/</span>' + (CAT_URL[p.categoria] ? '<a href="' + CAT_URL[p.categoria] + '">' + esc(A.catName(p.categoria)) + "</a>" : "<span>" + esc(A.catName(p.categoria)) + "</span>") + "</nav>" +
       '<div class="pdp-grid"><div class="pdp-gallery">' +
         '<div class="gallery-main' + (s.estado !== "disponible" ? " card is-" + s.estado : "") + '">' +
           imgs.map(function (src, i) { return '<img src="' + esc(src) + '" alt="' + esc(p.nombre) + (i ? " · vista " + (i + 1) : "") + '" style="opacity:' + (i ? 0 : 1) + (p.foco && !i ? ";object-position:" + esc(p.foco) : "") + '"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' data-gi="' + i + '">'; }).join("") +
@@ -68,6 +98,7 @@
         "<h1>" + esc(p.nombre) + "</h1>" +
         '<div class="pdp-tags">' + tags + "</div>" +
         '<p class="pdp-desc">' + esc(p.descripcion || p.resumen) + "</p>" +
+        (IDEAL[p.categoria] ? '<p class="pdp-desc"><strong>Ideal si buscas un regalo para</strong> ' + esc(IDEAL[p.categoria]) + "</p>" : "") +
         buy +
         '<ul class="pdp-trust">' +
           '<li><svg viewBox="0 0 40 40"><path d="M20 34V14M20 22c-6 0-10-4-10-10 6 0 10 4 10 10zm0-4c5 0 8-3 8-8-5 0-8 3-8 8z"/></svg>Flores<br>naturales</li>' +
@@ -75,7 +106,7 @@
           '<li><svg viewBox="0 0 40 40"><rect x="8" y="15" width="24" height="17"/><path d="M6 11h28v4H6zM20 11v21M20 11c-3-5-8-5-8-2s5 2 8 2c3 0 8 1 8-2s-5-3-8 2"/></svg>Lista para<br>regalar</li>' +
         "</ul>" +
         '<div class="acc">' +
-          (specs ? '<details open><summary>Materiales y detalles<i></i></summary><div class="acc-body">' + specs + "</div></details>" : "") +
+          '<details open><summary>Materiales y detalles<i></i></summary><div class="acc-body">' + specs + "</div></details>" +
           '<details><summary>Cuidados<i></i></summary><div class="acc-body">Evita el contacto prolongado con agua, perfumes y cremas, y no la dejes al sol directo durante horas. Guárdala en su caja y límpiala con un paño suave. Al ser una flor natural, su tono puede variar ligeramente respecto a la foto.</div></details>' +
           '<details><summary>Envío y pago<i></i></summary><div class="acc-body">Sale desde ' + esc(A.get("marca.ciudad") || "Lloret de Mar") + ' envuelta y lista para regalar. Tras tu pedido te confirmamos el importe total con el envío y te indicamos cómo pagar por Bizum o transferencia bancaria. <a href="legal.html#condiciones" style="border-bottom:1px solid var(--gold)">Condiciones de venta</a>.</div></details>' +
         "</div>" +

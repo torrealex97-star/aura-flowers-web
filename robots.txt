@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /aura-flowers-web/checkout.html
+Disallow: /checkout.html
 
-Sitemap: https://durducco-source.github.io/aura-flowers-web/sitemap.xml
+Sitemap: https://auraflowers21.com/sitemap.xml

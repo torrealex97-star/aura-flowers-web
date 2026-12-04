@@ -3,9 +3,9 @@
 Tienda online de **Aura Flowers**: joyería artesanal con flores naturales, hecha a mano por Amanda en Lloret de Mar.
 Web estática (HTML, CSS y JavaScript, sin dependencias) publicada con GitHub Pages desde la rama `main`.
 
-**Web:** https://durducco-source.github.io/aura-flowers-web/
+**Web:** https://auraflowers21.com/
 
-📣 **Kit de anuncios (diseños, textos, enlaces y segmentación):** https://durducco-source.github.io/aura-flowers-web/anuncios/ — archivos en `anuncios/`
+📣 **Kit de anuncios (diseños, textos, enlaces y segmentación):** https://auraflowers21.com/anuncios/ — archivos en `anuncios/`
 
 🧭 **Ideas, decisiones y herramientas para las próximas webs:** [GUIA-PROXIMAS-WEBS.md](GUIA-PROXIMAS-WEBS.md) · carpeta `herramientas/`
 

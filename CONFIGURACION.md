@@ -71,7 +71,7 @@ En cuanto pongas cualquier ID, aparece automáticamente el aviso de cookies y lo
 Eventos que ya envía la web: vista de pieza (`ViewContent`/`view_item`), añadir al carrito (`AddToCart`), inicio del pedido (`InitiateCheckout`), elección de pago (`AddPaymentInfo`) y pedido realizado (Meta `Lead` + evento propio `PedidoRealizado`, GA4 `purchase`, TikTok `PlaceAnOrder`, conversión de Google Ads). Como la web no muestra precios, los eventos no llevan importe.
 
 **Enlaces para anuncios:** enlaza cada anuncio a la ficha de la pieza y añade parámetros UTM, por ejemplo:
-`https://durducco-source.github.io/aura-flowers-web/producto.html?id=colgante-orquidea-lila&utm_source=instagram&utm_medium=paid&utm_campaign=orquideas`
+`https://auraflowers21.com/producto.html?id=colgante-orquidea-lila&utm_source=instagram&utm_medium=paid&utm_campaign=orquideas`
 El origen de la campaña se guarda con cada pedido (columna *Origen* de la hoja).
 
 ## 4. Redes sociales

@@ -14,7 +14,7 @@ window.AURA_CONFIG = {
     nombre: "Aura Flowers",
     creadora: "Amanda",
     ciudad: "Lloret de Mar",
-    url: "https://durducco-source.github.io/aura-flowers-web"
+    url: "https://auraflowers21.com"
   },
 
   contacto: {
